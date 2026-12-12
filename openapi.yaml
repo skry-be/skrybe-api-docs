@@ -1540,6 +1540,223 @@ paths:
                   code:
                     type: integer
                     description: SES rejections only
+  /api/sms/send.php:
+    post:
+      summary: Send SMS
+      description: Sends one SMS to one Nigerian mobile number, charged to the brand's SMS allowance in segments. JSON body or form-encoded. A send the provider refuses is still recorded and answered 200 with status failed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmsSendRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SmsSendRequest'
+      responses:
+        '200':
+          description: Sent, or recorded as failed if the provider refused it
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  to:
+                    type: string
+                    description: E.164, eg. +2348031234567
+                  status:
+                    type: string
+                    enum:
+                      - sent
+                      - failed
+                  segments:
+                    type: integer
+                  error:
+                    type: [string, 'null']
+                  allowance_remaining:
+                    type: [integer, 'null']
+                    description: Segments left this month plus prepaid credits; null when unlimited
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'Phone number not passed'
+                      - 'Message not passed'
+                      - 'type must be transactional or promotional'
+                      - 'Invalid phone number'
+                      - 'Message is longer than 6 SMS segments'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'API key not passed'
+                      - 'Invalid API key'
+        '402':
+          description: Payment Required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'Not enough SMS allowance or prepaid credits'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'Use a brand API key'
+                      - 'Account under review: sending is disabled'
+                      - 'SMS is not enabled for this brand'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'Use POST'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'Unable to record the message'
+  /api/sms/get-message.php:
+    post:
+      summary: Get SMS message
+      description: One SMS the brand sent, with its delivery status. JSON body or form-encoded.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmsGetMessageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SmsGetMessageRequest'
+      responses:
+        '200':
+          description: The message
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  to:
+                    type: string
+                  sender_id:
+                    type: string
+                  type:
+                    type: string
+                    enum:
+                      - transactional
+                      - promotional
+                  status:
+                    type: string
+                    enum:
+                      - queued
+                      - sent
+                      - delivered
+                      - failed
+                      - rejected
+                  segments:
+                    type: integer
+                  error:
+                    type: [string, 'null']
+                  created_at:
+                    type: integer
+                  sent_at:
+                    type: [integer, 'null']
+                  delivered_at:
+                    type: [integer, 'null']
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'Message ID not passed'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'API key not passed'
+                      - 'Invalid API key'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'Use a brand API key'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'Message does not exist'
+        '405':
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - 'Use POST'
   /api/stats/emails-sent.php:
     get:
       summary: Total emails sent
@@ -3789,3 +4006,41 @@ paths:
                   - Email not passed
                   - List ID not passed
                   - Email does not exist in list
+
+components:
+  schemas:
+    SmsSendRequest:
+      type: object
+      required:
+        - api_key
+        - to
+        - message
+      properties:
+        api_key:
+          type: string
+          description: A brand API key. The main account's key is refused.
+        to:
+          type: string
+          description: Nigerian mobile number in any common format, eg. 08031234567 or +2348031234567
+        message:
+          type: string
+          description: Up to 6 segments (160 GSM-7 characters, or 70 with an emoji or other non-GSM character, per single segment)
+        type:
+          type: string
+          enum:
+            - transactional
+            - promotional
+          default: transactional
+          description: Transactional reaches numbers on the DND register; promotional never does
+    SmsGetMessageRequest:
+      type: object
+      required:
+        - api_key
+        - id
+      properties:
+        api_key:
+          type: string
+          description: The API key of the brand that sent the message
+        id:
+          type: integer
+          description: The id send.php returned

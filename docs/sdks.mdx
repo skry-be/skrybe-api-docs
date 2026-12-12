@@ -7,7 +7,7 @@ sidebar_position: 0.5
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-Official SDKs wrap every endpoint in these docs except the [Admin endpoints](./admin/overview.md). Using one saves you from dealing with the API's quirks yourself:
+Official SDKs wrap every endpoint in these docs except the [Admin endpoints](./admin/overview.md) and [SMS](./sms/overview.md), which you call directly for now. Using one saves you from dealing with the API's quirks yourself:
 
 - **Errors are exceptions.** Most endpoints answer a failure with HTTP 200 and a sentence such as `List does not exist` (see [Authentication](./authentication.md#responses-and-errors)). The SDKs recognise these messages and throw a typed error with a stable code, such as `list_not_found`, so you never have to match strings.
 - **Results are parsed.** Plain-text and JSON responses become native values, and an empty result (`No lists found`) is an empty list rather than an error.
