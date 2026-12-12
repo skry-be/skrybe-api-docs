@@ -4,7 +4,7 @@ sidebar_label: Authentication
 sidebar_position: 0
 ---
 
-Every request to the Skrybe API is a `POST` to `https://dashboard.skry.be/...` with the parameters form-encoded (`Content-Type: application/x-www-form-urlencoded`). You authenticate by passing your API key as the `api_key` parameter. There are no auth headers.
+Every request to the Skrybe API is a `POST` to `https://dashboard.skry.be/...` with the parameters form-encoded (`Content-Type: application/x-www-form-urlencoded`). A few endpoints also take, or require, a JSON body, as their pages say. You authenticate by passing your API key as the `api_key` parameter. There are no auth headers.
 
 ## Which key to use
 
@@ -20,7 +20,7 @@ Keep your keys on your server. Don't put them in browser or mobile app code.
 
 Successful responses are either plain text (eg. `Campaign created`, or a number) or JSON, as each endpoint's page says.
 
-Unless an endpoint's page says otherwise (the [Emails](./emails/send.md) endpoints, for example, set HTTP status codes), errors are short plain-text messages such as `Invalid API key` or `List ID not passed`, sent with HTTP status 200, even on endpoints that return JSON on success. Check the response body: for a JSON endpoint, a body that doesn't parse as JSON is an error message. [Subscribe](./subscribers/subscribe.md) and [Unsubscribe](./subscribers/unsubscribe.md) only answer in plain text when you pass `boolean=true`.
+Unless an endpoint's page says otherwise (the [Emails](./emails/send.md) and [SMS](./sms/overview.md) endpoints, for example, set HTTP status codes), errors are short plain-text messages such as `Invalid API key` or `List ID not passed`, sent with HTTP status 200, even on endpoints that return JSON on success. Check the response body: for a JSON endpoint, a body that doesn't parse as JSON is an error message. [Subscribe](./subscribers/subscribe.md) and [Unsubscribe](./subscribers/unsubscribe.md) only answer in plain text when you pass `boolean=true`.
 
 Most endpoints share these errors:
 
